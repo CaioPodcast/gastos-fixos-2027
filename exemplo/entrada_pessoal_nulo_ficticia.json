@@ -1,0 +1,91 @@
+{
+  "_aviso": "FICTICIO",
+  "financeiro_4_9": [
+    440000,
+    445000,
+    450000,
+    455000,
+    460000,
+    465000,
+    470000,
+    475000,
+    480000,
+    485000,
+    525000,
+    480000
+  ],
+  "folha": [
+    {
+      "proventos": 308000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 311500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 315000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 318500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 322000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 325500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 329000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 332500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 336000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 339500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 367500.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    },
+    {
+      "proventos": 336000.0,
+      "encargos_patronais": null,
+      "beneficios_patronais": null,
+      "custo_total": null
+    }
+  ]
+}
