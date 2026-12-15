@@ -1,0 +1,54 @@
+{
+  "rotulo_dados": "FICTICIO",
+  "periodo_base": {"inicio": "2026-01", "fim": "2026-12", "ano_alvo": 2027},
+  "categorias": [
+    {
+      "nome": "Folha (proventos)",
+      "grupo": "folha",
+      "rotulo": "FICTICIO",
+      "fonte": "FICTÍCIO (em um caso real: consultar_folha_mensal, metrica=proventos)",
+      "mensal_base": [400000, 400000, 405000, 405000, 410000, 410000, 415000, 415000, 420000, 420000, 425000, 640000],
+      "total_ano_anterior": 4800000
+    },
+    {
+      "nome": "Encargos patronais",
+      "grupo": "encargos",
+      "rotulo": "FICTICIO",
+      "fonte": "FICTÍCIO (em um caso real: consultar_folha_mensal, metrica=encargos_patronais)",
+      "mensal_base": [132000, 132000, 134000, 134000, 135000, 135000, 137000, 137000, 139000, 139000, 140000, 211000],
+      "total_ano_anterior": 1600000
+    },
+    {
+      "nome": "Despesas administrativas",
+      "grupo": "outros",
+      "rotulo": "FICTICIO",
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.1)",
+      "mensal_base": [90000, 88000, 92000, 95000, 91000, 93000, 96000, 94000, 97000, 99000, 98000, 105000],
+      "total_ano_anterior": 1050000
+    },
+    {
+      "nome": "Despesas com veículos",
+      "grupo": "outros",
+      "rotulo": "FICTICIO",
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.8)",
+      "mensal_base": [8000, 8200, 8100, 8300, 8400, 8200, 8500, 8600, 8400, 8700, 8800, 9000],
+      "total_ano_anterior": null
+    },
+    {
+      "nome": "Tributos recorrentes",
+      "grupo": "tributos",
+      "rotulo": "FICTICIO",
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.7 e contas que o usuário indicar)",
+      "mensal_base": [18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 22000],
+      "total_ano_anterior": 190000
+    }
+  ],
+  "premissas": {
+    "_aviso": "PREMISSAS FICTÍCIAS só para demonstrar a conta. Não são índices reais. Em uso real, o usuário informa cada uma.",
+    "usar_crescimento_historico": true,
+    "reajuste": {"percentual": 5.0, "vigencia_mes": 5, "grupos_afetados": ["folha", "encargos"]},
+    "reforma": [
+      {"categoria": "Tributos recorrentes", "variacao_percentual": 3.0, "vigencia_mes": 1}
+    ]
+  }
+}
