@@ -85,7 +85,11 @@ def calcular(dados):
         sazon = [(v / media) if media else 0.0 for v in base]
 
         ant = c.get("total_ano_anterior")
-        if usar_cresc and ant:
+        if usar_cresc and c.get("crescimento_percentual") is not None:
+            # crescimento já medido no relatório comparativo (mesmo período dos dois anos)
+            g = float(c["crescimento_percentual"]) / 100.0
+            nota_g = f"crescimento histórico {pct(g * 100)} (relatório comparativo, mesmo período dos dois anos)"
+        elif usar_cresc and ant:
             g = total_base / float(ant) - 1.0
             nota_g = f"crescimento histórico {pct(g * 100)} = {brl(total_base)} / {brl(float(ant))} - 1"
         elif usar_cresc and not ant:
