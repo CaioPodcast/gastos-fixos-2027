@@ -1,77 +1,75 @@
 ---
 name: gastos-fixos-2027
-description: Ao carregar, confere a conexão com o Yzidro MCP, lê o financeiro do último ano por plano de contas e propõe a projeção de 2027 com reajuste salarial e reforma tributária. Use ao abrir ou ao falar de gastos fixos, reajuste, reforma tributária ou projeção 2027.
+description: Ao carregar, confere o Yzidro MCP, lê o financeiro e mostra despesas do ano anterior x ano atual por plano de contas; se o usuário aceitar, projeta 2027 com reajuste salarial e CBS/IBS oficiais e estima a pressão sobre o preço.
 ---
 
-# Gastos fixos 2027: impacto do reajuste salarial e da reforma tributária
+# Gastos fixos 2027: relatório, projeção e pressão sobre o preço
 
 Simulação de planejamento para o dono ou gestor de uma indústria ou distribuidora que usa o Yzidro ERP.
 
 ## Como esta skill começa (leia primeiro)
 
-**Ao ser carregada, ou na primeira mensagem do usuário (mesmo um "oi" ou só o anexo do arquivo), execute o PASSO 0 sem perguntar nada antes.** Conecte no Yzidro MCP, leia o financeiro e traga o resultado. A primeira resposta já deve ter números reais da empresa, não uma lista de perguntas. As perguntas vêm depois do resumo, e a primeira delas é se o usuário quer seguir para a projeção de 2027.
+**Assim que for carregada, ou na primeira mensagem do usuário (mesmo um "oi" ou só o arquivo anexado), execute o Passo 0 sem esperar pedido e sem perguntar nada antes.** A primeira resposta já traz números reais do Yzidro. As perguntas só vêm depois do relatório, e a primeira é: "Quer que eu faça a projeção para 2027?"
 
 ## Regras que valem em todos os passos
 
-1. **Leitura somente.** Use apenas ferramentas de consulta. Nunca grave nada no Yzidro. Diga sempre quais empresas foram lidas (`filtros_efetivos`).
-2. **Nunca assumir percentual.** Reajuste salarial, vigência e mudança tributária vêm do usuário.
-3. **Todo número tem etiqueta:** `[ERP]` veio do Yzidro, `[PREMISSA]` o usuário informou, `[ESTIMATIVA]` foi calculado aqui. Dado que o MCP não tem vira `[NÃO EXISTE NO MCP]`. Não complete em silêncio.
-4. **Não invente ferramenta nem campo.** Use só as ferramentas do Yzidro MCP que aparecem na lista da sessão. Se faltar algo, escreva `[VERIFICAR NO MCP]`. O que já foi testado está em `references/mcp-verificado.md`.
-5. **Zero fora da cobertura não é zero.** Se a resposta trouxer `cobertura_dados` com `lacunas` ou `situacao` parcial, os meses fora da cobertura são "sem dado", não R$ 0. Nunca os use como zero na conta.
-6. **A conta é feita pelo script** `scripts/calcular_impacto.py`, não de cabeça.
+1. **Leitura somente.** Use só ferramentas de consulta do Yzidro. Nunca grave nada. Diga sempre quais empresas foram lidas (`filtros_efetivos`) e a data de atualização da base (`atualizacao_fonte`).
+2. **Sem ERP, sem número.** Se o Yzidro MCP não estiver conectado, pare no Passo 0 e mostre a conexão. Não invente valor, não peça para o usuário digitar valores no lugar do ERP.
+3. **Nunca assumir percentual.** Reajuste, vigência, carga atual de PIS/Cofins, percentual de compras com crédito e qualquer variação de custo vêm do usuário.
+4. **Alíquota da reforma só de fonte oficial.** Nunca escreva alíquota de memória. Busque em fonte oficial (Receita Federal, Ministério da Fazenda, Senado, Planalto, Câmara; todos em gov.br ou leg.br) e cite a norma, o ano e o link de cada alíquota.
+5. **Etiquetas em todo número:** `[ERP]` veio do Yzidro, `[PREMISSA]` o usuário informou, `[ESTIMATIVA]` calculado aqui, `[OFICIAL]` alíquota de fonte oficial citada, `[NÃO EXISTE NO MCP]` o Yzidro não tem esse dado.
+6. **Não invente ferramenta nem campo.** Use só ferramentas que aparecem na lista da sessão. O que já foi testado está em `references/mcp-verificado.md`.
+7. **Dado ausente nunca vira zero.** Se `cobertura_dados` mostrar meses fora da fonte ou uma métrica vier `null`, diga em linguagem simples, use a alternativa descrita abaixo e siga. Não estime em silêncio e não trave.
+8. **A conta é feita pelos scripts** da pasta `scripts/`, nunca de cabeça. Valores do Yzidro vêm negativos (débito): passe ao script em módulo.
 
-## Passo 0. Conectar, ler e abrir com o resumo do último ano (automático)
+## Passo 0. Conectar, ler e entregar o relatório (automático)
 
-1. **Verifique a conexão.** Procure, na lista de ferramentas da sessão, as do Yzidro MCP (nomes como `consultar_contexto_acesso`, `consultar_demonstrativo_financeiro`).
-   - **Não há ferramentas do Yzidro:** diga em uma frase que o Yzidro MCP não está conectado, mostre o passo a passo de conexão do `README.md` e ofereça seguir com planilha ou valores digitados (marcados `[INFORMADO PELO USUÁRIO]`). Não invente ferramenta.
-   - **Há, mas pede autorização/login:** diga que o conector precisa ser autorizado nas configurações de conectores do aplicativo. Não peça senha, código nem token.
-2. **Leia o contexto de acesso** com `consultar_contexto_acesso`: empresas autorizadas, escopos (precisa de `financeiro:read`; `rh:folha:read` para a folha) e a atualização da base.
-   - Uma empresa: use-a. Várias: leia todas consolidadas com `todas_empresas=true` e **diga explicitamente quais** entraram, oferecendo filtrar por uma. Sem `empresa_ids` nem `todas_empresas=true`, o MCP devolve erro.
-3. **Defina o período-base por padrão** como os últimos 12 meses fechados (termina no mês anterior ao atual), comparados com os 12 meses anteriores, por competência (`tipo_data=emissao`). O usuário pode mudar depois.
-4. **Puxe as despesas por plano de contas**: `consultar_demonstrativo_financeiro` com `analise=comparacao`, `agrupar_por=plano_nivel_2`, `metrica=debito`, `tipo_data=emissao`, `comparar_com=periodo_anterior`. Isso devolve valor atual, valor anterior e variação por grupo, mais o total.
-5. **Puxe a série mensal** dos grupos candidatos a fixos: mesma ferramenta com `analise=serie`, `granularidade=month`, `agrupar_por=plano_nivel_2` e `filtros` por `plano_nivel_2` (`operador=em`). Retorna 12 meses por grupo.
-6. **Puxe a folha**: `consultar_folha_mensal` com `analise=serie`, `granularidade=month`, `agrupar_por=total` e as métricas `proventos`, `encargos_patronais`, `beneficios_patronais`, `custo_total`. O parâmetro `folha_codigo` é opcional e não é aceito em `analise=entidades`; não o envie. Confira `cobertura_dados`: a folha pode cobrir menos meses que o financeiro, e métricas `null` significam que o dado não existe naquele cliente (`[NÃO EXISTE NO MCP]`).
-7. **Classifique o que é fixo** a partir do plano de contas lido, e **proponha** (não imponha) a lista. Ponto de partida comum, que varia por cliente: 4.9 Pessoal, 4.1 Administrativas, 4.2 Financeiras e 4.8 Veículos como fixas; 4.5 Compra e Serviços "a confirmar"; 5.x Custos diretos, 4.3 Tributárias s/ venda e 4.4 Despesas com venda como variáveis; 6.x Investimentos à parte. O DRE pode repetir a mesma conta em mais de um bloco: some por conta.
-8. **Abra a conversa com o resumo** neste formato (modelo fictício em `exemplo/abertura_ficticia.md`):
-   - Uma linha: empresas lidas, período-base e a data da última atualização da base (avise se estiver defasada).
-   - Tabela por plano de contas: valor dos 12 meses, valor dos 12 meses anteriores e variação, com a fonte (ferramenta e parâmetros).
-   - Total de despesas e a soma dos grupos que parecem fixos, com a variação sobre o período anterior.
-   - Até 3 pontos de atenção (por exemplo: grande variação num grupo, folha com cobertura parcial, dado ausente).
-   - **A pergunta de fechamento:** "Com base nisso, quer que eu siga para uma estimativa de 2027? Antes, confirme se esses grupos são mesmo os fixos: [lista proposta]."
+1. **Verifique a conexão.** Procure na lista de ferramentas da sessão as do Yzidro MCP (nomes como `consultar_contexto_acesso` e `consultar_demonstrativo_financeiro`).
+   - **Não há ferramentas do Yzidro:** diga em duas frases que o Yzidro MCP não está conectado nesta IA, mostre o passo a passo de conexão do `README.md` e **pare aí**. Se pedir autorização, diga que o conector precisa ser autorizado nas configurações; nunca peça senha, código ou token.
+2. **Leia o contexto de acesso** (`consultar_contexto_acesso`): empresas autorizadas e escopos (precisa de `financeiro:read`). Uma empresa: use-a. Várias: leia todas consolidadas com `todas_empresas=true` e diga quais entraram, oferecendo filtrar por uma depois. Sem `empresa_ids` nem `todas_empresas=true` o MCP devolve erro.
+3. **Defina os anos.** Ano B = ano corrente, de janeiro até o último mês fechado. Ano A = ano anterior. (Em 15/12/2026: A = 2025, B = 2026 de janeiro a novembro.) Se ainda não houver mês fechado no ano corrente, use A = dois anos atrás e B = ano anterior inteiro.
+4. **Puxe as despesas por plano de contas** com `consultar_demonstrativo_financeiro`, `analise=comparacao`, `agrupar_por=plano_nivel_2`, `metrica=debito`, `tipo_data=emissao`, `periodo=personalizado`, `limite=30` (o MCP não aceita `comparar_com=nenhum`):
+   - **Chamada 1**, ano B até o último mês fechado, `comparar_com=ano_anterior`: devolve o ano B e o mesmo período do ano A, com variação.
+   - **Chamada 2**, ano A completo, `comparar_com=ano_anterior`: use só a coluna do ano A completo. A coluna do ano anterior a ele pode ser incompleta (a base pode começar no meio do ano); ignore-a.
+   - Descarte grupos com valor zero nos dois anos (por exemplo os 3.x de receita, que não têm débito).
+5. **Classifique** e proponha (não imponha) o que é fixo. Ponto de partida comum, que varia por cliente: fixo 4.9 Pessoal, 4.1 Administrativas, 4.2 Financeiras, 4.8 Veículos; a confirmar 4.5 Compra e Serviços (e 4.6 Adiantamentos, se existir); variável 5.x Custos diretos, 4.3 Tributárias s/ venda, 4.4 Despesas com venda; investimento 6.x; 4.7 e 7.x conforme o cliente.
+6. **Monte o relatório com o script.** Preencha um JSON no formato de `exemplo/entrada_relatorio_ficticia.json` e rode `python3 -I scripts/relatorio_comparativo.py entrada.json`. Entregue a tabela: cada plano de contas com ano A completo, ano A no mesmo período, ano B e a **variação percentual de cada grupo** (ano B contra o mesmo período do ano A), subtotais por tipo e total, tudo `[ERP]`, com a fonte (ferramenta e parâmetros).
+7. **Escreva o fecho:** uma linha com empresas lidas e data da base (avise se estiver defasada), até 3 pontos de atenção (maior variação, grupos ambíguos, base defasada) e, por último, exatamente a pergunta: **"Quer que eu faça a projeção para 2027?"** Modelo completo em `exemplo/abertura_ficticia.md`.
 
-## Passo 1. Confirmar o período-base e os grupos fixos
+## Passo 1. Se o usuário aceitar: perguntar de uma vez só
 
-Se o usuário concordar, siga. Se quiser outro período, outra empresa ou outros grupos, refaça as consultas do Passo 0 com o ajuste e mostre o resumo atualizado. Se um grupo for ambíguo (por exemplo 4.5), pergunte em vez de decidir.
+Em uma única mensagem, sem sugerir número:
+- **Reajuste salarial:** percentual, mês de vigência em 2027 e quais grupos recebem.
+- **Grupos fixos:** confirme a lista proposta no Passo 0 (e a 4.5, se ficou "a confirmar").
+- **Crescimento histórico:** usar a variação medida no relatório na linha de base de 2027? (sim ou não)
+- **Tributos:** carga líquida efetiva de PIS/Cofins hoje (% da receita) e que parte das compras gera crédito (% do CMV). Pergunte também se a empresa está no regime regular ou no Simples Nacional; a conta de preço vale para o regime regular.
+- **Custo variável (opcional):** quer simular uma variação do CMV? Sem resposta, não se estima.
 
-Se a folha do MCP cobrir menos meses ou valores bem menores que o grupo 4.9 do financeiro, mostre as duas fontes lado a lado, use o financeiro (4.9) como base da categoria de pessoal por ter os 12 meses, e registre a diferença como ponto de atenção.
+## Passo 2. Alíquotas oficiais da reforma (CBS e IBS)
 
-## Passo 2. Perguntar as premissas que não estão no ERP
+Busque agora, em fonte oficial, a alíquota de cada tributo para o ano projetado e cite norma, ano e link. Se a sessão não tiver busca na web, use `references/aliquotas-oficiais.md` informando a data em que foi conferido, avise que pode ter mudado e peça ao usuário para confirmar. Sem nenhuma das duas fontes, diga que não há alíquota oficial disponível e **não** calcule a parte tributária. Pontos de atenção:
+- A alíquota de referência da CBS é fixada por Resolução do Senado a cada ano, e em 2027 e 2028 a CBS cobrada fica 0,1 ponto abaixo da referência, porque esse 0,1 vai para o IBS de teste. Use a alíquota padrão cobrada (referência menos 0,1) e o IBS separado, e diga isso.
+- ICMS e ISS continuam em vigor em 2027; o IBS só avança de 2029 em diante.
 
-Pergunte, sem sugerir número:
-- **Reajuste salarial**: qual percentual, a partir de qual mês de 2027 (data-base) e quais grupos recebem (folha, encargos, benefícios). Os encargos acompanham a folha? Confirme em vez de supor.
-- **Mudança tributária a simular**: quais contas ou categorias, qual variação percentual e a partir de que mês. A reforma mexe sobretudo em tributos sobre consumo (venda e compra), não em folha. Deixe claro se o efeito cai em conta variável (fora do fixo).
-- **Crescimento histórico**: usar a variação do período anterior na linha de base de 2027? Se o ano anterior não existir no ERP, diga `[DADO AUSENTE]` e calcule sem crescimento.
+## Passo 3. Projeção de 2027 dos gastos fixos
 
-Não escreva alíquotas ou cronograma da reforma de memória: a legislação tem transição e muda. Se o usuário pedir o cronograma oficial, busque em fonte oficial (Receita Federal, gov.br), cite e só use o número depois que ele confirmar.
+1. Puxe a **série mensal** dos grupos fixos (`analise=serie`, `granularidade=month`, `agrupar_por=plano_nivel_2`, `filtros` por `plano_nivel_2` com `operador=em`) para os 12 meses fechados mais recentes. Arrume `mensal_base` no calendário: jan a nov do ano B e dez do ano A.
+2. **Pessoal:** consulte a folha (`consultar_folha_mensal`, `analise=serie`, `agrupar_por=total`, métricas `proventos`, `encargos_patronais`, `beneficios_patronais`, `custo_total`; não envie `folha_codigo`). Se encargos, benefícios ou custo total vierem vazios, ou a folha cobrir menos meses, diga em linguagem simples algo como: "o RH do Yzidro não trouxe encargos e benefícios (ou só tem folha até tal mês), então usei o total de despesas com pessoal do financeiro, que tem os 12 meses". Use o grupo 4.9 do financeiro como base de pessoal e siga, sem estimar nada em silêncio.
+3. Preencha `exemplo/entrada_ficticia.json` com os dados reais, o `crescimento_percentual` de cada grupo vindo do relatório (ou `null` se o usuário recusou o crescimento) e as premissas do usuário. Rode `python3 -I scripts/calcular_impacto.py entrada.json` e, para o passo seguinte, também com `--json`.
+4. Apresente a conta aberta: linha de base 2027 `[ESTIMATIVA]` = período-base `[ERP]` × (1 + crescimento), depois o reajuste `[PREMISSA]` a partir do mês de vigência. A projeção fica **separada do realizado**.
 
-## Passo 3. Calcular o antes e o depois
+## Passo 4. Pressão sobre o preço
 
-1. Monte o JSON de entrada (modelo em `exemplo/entrada_ficticia.json`): despesas em módulo (positivas), 12 meses por categoria, o total do período anterior quando existir e o bloco `premissas` com as respostas do usuário.
-2. Rode `python3 -I scripts/calcular_impacto.py entrada.json`.
-3. Apresente a tabela com a conta aberta:
-   - Linha de base 2027 `[ESTIMATIVA]` = total do período-base `[ERP]` × (1 + crescimento histórico). A sazonalidade vem do formato mensal do período-base.
-   - Projetado `[ESTIMATIVA]` = valor de cada mês a partir da vigência × (1 + percentual `[PREMISSA]`).
-   - Diferença = projetado menos linha de base, por categoria, por mês e no total.
-4. A projeção fica **separada do realizado**, sempre rotulada como estimativa.
+1. Puxe do DRE (`analise=dre`, `nivel_dre=2`, `tipo_data=emissao`, os mesmos 12 meses) a **receita bruta** e o **CMV**. Avise se uma grande parte dos títulos estiver em `fora_da_dre`.
+2. Monte o JSON de `exemplo/entrada_preco_ficticia.json` com esses valores `[ERP]`, as alíquotas `[OFICIAL]` do Passo 2 (com a fonte) e as premissas do Passo 1.
+3. Rode `python3 -I scripts/impacto_preco.py preco.json --projecao saida_projecao.json`.
+4. Entregue o impacto percentual estimado sobre o custo e sobre o preço, separado em dado do ERP, premissa do usuário e estimativa. Deixe claro que é **estimativa de planejamento, não precificação fechada**.
 
-## Passo 4. Separar dado, premissa e estimativa
+## Passo 5. Fechar
 
-Feche o bloco com três listas curtas: o que veio do ERP (com a fonte), o que o usuário informou, o que foi estimado. Liste também o que **não existe no MCP** (alíquotas da reforma, data-base do sindicato, quadro de pessoal previsto, encargos patronais se vierem `null`). Nunca preencha esses vazios em silêncio.
+Três listas curtas: o que veio do ERP (com a fonte), o que o usuário informou, o que foi estimado. Liste também o que **não existe no MCP** (alíquotas por produto, data-base do sindicato, quadro de pessoal previsto, encargos quando vierem vazios). Depois, 3 leituras práticas:
+1. **Maior impacto:** qual categoria ou tributo mais pesa e quanto.
+2. **Mês em que aperta:** mês de maior gasto projetado e de maior diferença (atenção ao 13º e às férias).
+3. **O que revisar:** dados ausentes, base defasada, classificação das contas, premissas mais incertas.
 
-## Passo 5. Fechar com 3 leituras práticas e o aviso
-
-1. **Maior impacto**: qual categoria mais pesa na diferença e quanto isso é do total.
-2. **Mês em que aperta**: o mês de maior gasto projetado e o de maior diferença, com atenção ao 13º e às férias.
-3. **O que revisar**: dados ausentes, base defasada, cobertura parcial, classificação das contas, data-base do reajuste e as premissas mais incertas.
-
-Termine sempre com este aviso: **simulação de planejamento, não é consultoria tributária. Valide com o contador.**
+Termine sempre com: **simulação de planejamento, não é consultoria tributária. Valide com o contador.**
