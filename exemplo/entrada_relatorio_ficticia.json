@@ -1,0 +1,27 @@
+{
+  "rotulo_dados": "FICTICIO",
+  "empresas": ["Indústria Exemplo Ltda (FICTÍCIA)"],
+  "atualizacao_base": "11/12/2026 06:29 (FICTÍCIO)",
+  "periodo": {"ano_a": 2025, "ano_b": 2026, "mes_inicio": 1, "mes_fim": 11},
+  "grupos": [
+    {"codigo": "4.9", "nome": "Despesas com pessoal", "tipo": "fixo",
+     "ano_a_completo": 5000000, "ano_a_mesmo_periodo": 4580000, "ano_b_parcial": 5150000,
+     "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=comparacao, agrupar_por=plano_nivel_2, tipo_data=emissao)"},
+    {"codigo": "4.1", "nome": "Despesas administrativas", "tipo": "fixo",
+     "ano_a_completo": 1000000, "ano_a_mesmo_periodo": 915000, "ano_b_parcial": 1030000, "fonte": "FICTÍCIO"},
+    {"codigo": "4.2", "nome": "Despesas financeiras", "tipo": "fixo",
+     "ano_a_completo": 600000, "ano_a_mesmo_periodo": 548000, "ano_b_parcial": 660000, "fonte": "FICTÍCIO"},
+    {"codigo": "4.8", "nome": "Despesas com veículos", "tipo": "fixo",
+     "ano_a_completo": 100000, "ano_a_mesmo_periodo": 92000, "ano_b_parcial": 98000, "fonte": "FICTÍCIO"},
+    {"codigo": "4.5", "nome": "Despesas com compra e serviços", "tipo": "a_confirmar",
+     "ano_a_completo": 240000, "ano_a_mesmo_periodo": 220000, "ano_b_parcial": 215000, "fonte": "FICTÍCIO"},
+    {"codigo": "5.1", "nome": "Custos diretos", "tipo": "variavel",
+     "ano_a_completo": 20000000, "ano_a_mesmo_periodo": 18300000, "ano_b_parcial": 20700000, "fonte": "FICTÍCIO"},
+    {"codigo": "4.3", "nome": "Despesas tributárias s/ venda", "tipo": "variavel",
+     "ano_a_completo": 1500000, "ano_a_mesmo_periodo": 1375000, "ano_b_parcial": 1420000, "fonte": "FICTÍCIO"},
+    {"codigo": "4.4", "nome": "Despesas com venda", "tipo": "variavel",
+     "ano_a_completo": 900000, "ano_a_mesmo_periodo": 825000, "ano_b_parcial": 780000, "fonte": "FICTÍCIO"},
+    {"codigo": "6.1", "nome": "Investimentos diretos", "tipo": "investimento",
+     "ano_a_completo": 700000, "ano_a_mesmo_periodo": 640000, "ano_b_parcial": 950000, "fonte": "FICTÍCIO"}
+  ]
+}
