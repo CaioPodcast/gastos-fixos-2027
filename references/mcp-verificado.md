@@ -2,12 +2,11 @@
 
 Verificação feita em 15/12/2026, numa sessão do Claude, só com ferramentas de leitura.
 
-## A base testada era de teste? NÃO CONFIRMADO
+## A base testada era de teste? SIM, confirmado pelo responsável
 
-- As consultas devolveram as empresas "EMPRESA TESTE" (id 1), "Empresa 2" (id 2) e "Empresa 3" (id 3). Os nomes sugerem teste.
-- Tentei confirmar pelo próprio MCP e **não há como**: `consultar_contexto_acesso` devolve só empresas, 26 escopos e versões (`tipo_base: "at"`, pacote `961-at.2.0-generico-completo`, semântica `0.6.0`), e `consultar_status_sincronizacao` devolve só a situação da carga (defasada, última carga em 11/12/2026 06:29). Nenhum dos dois traz um indicador de teste ou produção, e o significado de `tipo_base "at"` não está documentado.
-- Os volumes (R$ 30,9 mi de despesas em 2025 em 3 empresas) são grandes demais para dizer "é dado de teste" só pelo aspecto.
-- **Conclusão: não foi confirmado.** Antes de publicar este repositório, a Domtec precisa confirmar se a base lida era de teste. Nenhum número real da base foi copiado para os exemplos: todos os exemplos usam dados fictícios.
+- Em 15/12/2026, o responsável pelo projeto (Luis Felipe, Domtec) confirmou em conversa que a base lida nos testes era uma base de teste.
+- O MCP em si não traz esse dado: `consultar_contexto_acesso` devolve só empresas ("EMPRESA TESTE", "Empresa 2" e "Empresa 3"), 26 escopos e versões (`tipo_base: "at"`), e `consultar_status_sincronizacao` devolve só a situação da carga. Nenhum dos dois tem indicador de teste ou produção. A confirmação veio de fora do MCP.
+- Nenhum número real foi copiado para os exemplos: todos os exemplos usam dados fictícios.
 
 ## Executado e funcionou
 
