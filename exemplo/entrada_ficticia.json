@@ -1,54 +1,45 @@
 {
   "rotulo_dados": "FICTICIO",
-  "periodo_base": {"inicio": "2026-01", "fim": "2026-12", "ano_alvo": 2027},
+  "periodo_base": {"inicio": "2025-12", "fim": "2026-11", "ano_alvo": 2027},
+  "_nota": "mensal_base segue o calendário: jan a nov de 2026 e dez de 2025 (os 12 meses fechados mais recentes).",
   "categorias": [
     {
-      "nome": "Folha (proventos)",
-      "grupo": "folha",
+      "nome": "Despesas com pessoal (4.9)",
+      "grupo": "pessoal",
       "rotulo": "FICTICIO",
-      "fonte": "FICTÍCIO (em um caso real: consultar_folha_mensal, metrica=proventos)",
-      "mensal_base": [400000, 400000, 405000, 405000, 410000, 410000, 415000, 415000, 420000, 420000, 425000, 640000],
-      "total_ano_anterior": 4800000
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=serie, plano 4.9)",
+      "mensal_base": [440000, 445000, 450000, 455000, 460000, 465000, 470000, 475000, 480000, 485000, 525000, 480000],
+      "crescimento_percentual": null
     },
     {
-      "nome": "Encargos patronais",
-      "grupo": "encargos",
-      "rotulo": "FICTICIO",
-      "fonte": "FICTÍCIO (em um caso real: consultar_folha_mensal, metrica=encargos_patronais)",
-      "mensal_base": [132000, 132000, 134000, 134000, 135000, 135000, 137000, 137000, 139000, 139000, 140000, 211000],
-      "total_ano_anterior": 1600000
-    },
-    {
-      "nome": "Despesas administrativas",
+      "nome": "Despesas administrativas (4.1)",
       "grupo": "outros",
       "rotulo": "FICTICIO",
-      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.1)",
-      "mensal_base": [90000, 88000, 92000, 95000, 91000, 93000, 96000, 94000, 97000, 99000, 98000, 105000],
-      "total_ano_anterior": 1050000
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=serie, plano 4.1)",
+      "mensal_base": [85000, 86000, 87000, 88000, 90000, 92000, 94000, 98000, 100000, 104000, 106000, 84000],
+      "crescimento_percentual": null
     },
     {
-      "nome": "Despesas com veículos",
+      "nome": "Despesas financeiras (4.2)",
       "grupo": "outros",
       "rotulo": "FICTICIO",
-      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.8)",
-      "mensal_base": [8000, 8200, 8100, 8300, 8400, 8200, 8500, 8600, 8400, 8700, 8800, 9000],
-      "total_ano_anterior": null
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=serie, plano 4.2)",
+      "mensal_base": [50000, 52000, 54000, 56000, 58000, 60000, 62000, 64000, 66000, 68000, 70000, 48000],
+      "crescimento_percentual": null
     },
     {
-      "nome": "Tributos recorrentes",
-      "grupo": "tributos",
+      "nome": "Despesas com veículos (4.8)",
+      "grupo": "outros",
       "rotulo": "FICTICIO",
-      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, plano 4.7 e contas que o usuário indicar)",
-      "mensal_base": [18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 18000, 22000],
-      "total_ano_anterior": 190000
+      "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=serie, plano 4.8)",
+      "mensal_base": [8500, 8600, 8700, 8800, 8900, 9000, 9100, 9200, 9300, 9400, 8500, 8400],
+      "crescimento_percentual": null
     }
   ],
   "premissas": {
     "_aviso": "PREMISSAS FICTÍCIAS só para demonstrar a conta. Não são índices reais. Em uso real, o usuário informa cada uma.",
     "usar_crescimento_historico": true,
-    "reajuste": {"percentual": 5.0, "vigencia_mes": 5, "grupos_afetados": ["folha", "encargos"]},
-    "reforma": [
-      {"categoria": "Tributos recorrentes", "variacao_percentual": 3.0, "vigencia_mes": 1}
-    ]
+    "reajuste": {"percentual": 6.0, "vigencia_mes": 5, "grupos_afetados": ["pessoal"]},
+    "reforma": []
   }
 }
