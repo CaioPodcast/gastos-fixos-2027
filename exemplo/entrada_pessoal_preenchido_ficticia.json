@@ -1,0 +1,91 @@
+{
+  "_aviso": "FICTICIO",
+  "financeiro_4_9": [
+    440000,
+    445000,
+    450000,
+    455000,
+    460000,
+    465000,
+    470000,
+    475000,
+    480000,
+    485000,
+    525000,
+    480000
+  ],
+  "folha": [
+    {
+      "proventos": 308000.0,
+      "encargos_patronais": 96800.0,
+      "beneficios_patronais": 35200.0,
+      "custo_total": 440000
+    },
+    {
+      "proventos": 311500.0,
+      "encargos_patronais": 97900.0,
+      "beneficios_patronais": 35600.0,
+      "custo_total": 445000
+    },
+    {
+      "proventos": 315000.0,
+      "encargos_patronais": 99000.0,
+      "beneficios_patronais": 36000.0,
+      "custo_total": 450000
+    },
+    {
+      "proventos": 318500.0,
+      "encargos_patronais": 100100.0,
+      "beneficios_patronais": 36400.0,
+      "custo_total": 455000
+    },
+    {
+      "proventos": 322000.0,
+      "encargos_patronais": 101200.0,
+      "beneficios_patronais": 36800.0,
+      "custo_total": 460000
+    },
+    {
+      "proventos": 325500.0,
+      "encargos_patronais": 102300.0,
+      "beneficios_patronais": 37200.0,
+      "custo_total": 465000
+    },
+    {
+      "proventos": 329000.0,
+      "encargos_patronais": 103400.0,
+      "beneficios_patronais": 37600.0,
+      "custo_total": 470000
+    },
+    {
+      "proventos": 332500.0,
+      "encargos_patronais": 104500.0,
+      "beneficios_patronais": 38000.0,
+      "custo_total": 475000
+    },
+    {
+      "proventos": 336000.0,
+      "encargos_patronais": 105600.0,
+      "beneficios_patronais": 38400.0,
+      "custo_total": 480000
+    },
+    {
+      "proventos": 339500.0,
+      "encargos_patronais": 106700.0,
+      "beneficios_patronais": 38800.0,
+      "custo_total": 485000
+    },
+    {
+      "proventos": 367500.0,
+      "encargos_patronais": 115500.0,
+      "beneficios_patronais": 42000.0,
+      "custo_total": 525000
+    },
+    {
+      "proventos": 336000.0,
+      "encargos_patronais": 105600.0,
+      "beneficios_patronais": 38400.0,
+      "custo_total": 480000
+    }
+  ]
+}
