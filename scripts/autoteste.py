@@ -83,6 +83,51 @@ def main():
     conf("projeção: soma dos 12 meses = total", igual(sum(proj["mensal_total_projetado"]), proj["total_projetado_2027"]))
     conf("projeção: base do período = soma dos meses de entrada", igual(sum(l["total_periodo_base"] for l in proj["linhas"]), base_total))
 
+    # 2b. base de pessoal: encargos nulos (caso testado) e encargos preenchidos (o oposto)
+    def pessoal(arq):
+        return json.loads(roda("base_pessoal.py", os.path.join(EX, arq), "--json"))
+
+    def projeta_com(pe):
+        d = json.load(open(ent_proj, encoding="utf-8"))
+        outros = [c for c in d["categorias"] if not c["nome"].endswith("(4.9)")]
+        for c in pe["categorias"]:
+            c["crescimento_percentual"] = por_codigo["4.9"]["variacao_pct"]
+        for c in outros:
+            cod = c["nome"].split("(")[-1].rstrip(")")
+            c["crescimento_percentual"] = por_codigo[cod]["variacao_pct"]
+        d["categorias"] = pe["categorias"] + outros
+        d["premissas"]["reajuste"]["grupos_afetados"] = pe["grupos_reajuste"]
+        arq = os.path.join(tmp, "proj_" + pe["modo"] + ".json")
+        json.dump(d, open(arq, "w", encoding="utf-8"), ensure_ascii=False)
+        return json.loads(roda("calcular_impacto.py", arq, "--json"))
+
+    p_nulo = pessoal("entrada_pessoal_nulo_ficticia.json")
+    p_cheio = pessoal("entrada_pessoal_preenchido_ficticia.json")
+    conf("pessoal: encargos null cai no grupo 4.9 e avisa", p_nulo["modo"] == "financeiro_4_9" and "Aviso" in p_nulo["aviso"])
+    conf("pessoal: encargos preenchidos usa a folha completa", p_cheio["modo"] == "folha_completa" and len(p_cheio["categorias"]) == 3)
+    conf("pessoal: as duas bases somam o mesmo período-base (sem dupla contagem)", igual(p_nulo["base_total"], p_cheio["base_total"]))
+    conf("pessoal: com a folha, o 4.9 não fica na lista de fixos", not any("4.9" in c["nome"] for c in p_cheio["categorias"]))
+    pj_nulo, pj_cheio = projeta_com(p_nulo), projeta_com(p_cheio)
+    conf("pessoal: linha de base igual nos dois casos", igual(pj_nulo["total_baseline_2027"], pj_cheio["total_baseline_2027"]))
+    # no caso preenchido o reajuste atinge proventos (70%) e encargos (22%) = 92% do pessoal; benefícios (8%) ficam de fora
+    conf("pessoal: reajuste no caso preenchido = 92% do caso null (conta independente)", igual(pj_cheio["delta_total"], pj_nulo["delta_total"] * 0.92, 0.5),
+         f"{pj_cheio['delta_total']:,.2f} vs {pj_nulo['delta_total'] * 0.92:,.2f}")
+    # folha incompleta (um mês null) e folha incoerente voltam para o 4.9
+    d_inc = json.load(open(os.path.join(EX, "entrada_pessoal_preenchido_ficticia.json"), encoding="utf-8"))
+    d_inc["folha"][11]["encargos_patronais"] = None
+    arq_inc = os.path.join(tmp, "pessoal_incompleto.json")
+    json.dump(d_inc, open(arq_inc, "w", encoding="utf-8"))
+    conf("pessoal: um mês com null derruba a folha inteira para o 4.9 (não mistura fontes)", json.loads(roda("base_pessoal.py", arq_inc, "--json"))["modo"] == "financeiro_4_9")
+    d_inc = json.load(open(os.path.join(EX, "entrada_pessoal_preenchido_ficticia.json"), encoding="utf-8"))
+    d_inc["folha"][3]["custo_total"] = d_inc["folha"][3]["custo_total"] * 1.2
+    json.dump(d_inc, open(arq_inc, "w", encoding="utf-8"))
+    conf("pessoal: custo total que não bate com a soma volta para o 4.9", json.loads(roda("base_pessoal.py", arq_inc, "--json"))["modo"] == "financeiro_4_9")
+    d_inc = json.load(open(os.path.join(EX, "entrada_pessoal_preenchido_ficticia.json"), encoding="utf-8"))
+    d_inc["folha"] = [dict(m, proventos=m["proventos"] * 0.5, encargos_patronais=m["encargos_patronais"] * 0.5,
+                           beneficios_patronais=m["beneficios_patronais"] * 0.5, custo_total=m["custo_total"] * 0.5) for m in d_inc["folha"]]
+    json.dump(d_inc, open(arq_inc, "w", encoding="utf-8"))
+    conf("pessoal: folha 50% menor que o 4.9 gera aviso de conferência", "Conferência" in json.loads(roda("base_pessoal.py", arq_inc, "--json"))["aviso"])
+
     # 3. pressão sobre o preço
     ent_preco = os.path.join(EX, "entrada_preco_ficticia.json")
     arq_proj = os.path.join(tmp, "saida_projecao.json")
