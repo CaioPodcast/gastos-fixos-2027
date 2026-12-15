@@ -1,62 +1,92 @@
 # gastos-fixos-2027
 
-Skill que **começa sozinha**. Ao ser carregada no Claude (ou no ChatGPT), ela confere se o Yzidro MCP está conectado, lê o financeiro da empresa e abre a conversa com o resumo do último ano por plano de contas. Só depois pergunta se você quer seguir para a estimativa de 2027 com o reajuste salarial e a reforma tributária.
+Skill para Claude e ChatGPT. Ela lê o financeiro do seu Yzidro ERP, mostra quanto você gastou por plano de contas em 2025 e em 2026, e, se você quiser, projeta 2027 com o reajuste salarial que você informar e o efeito da reforma tributária (CBS e IBS), estimando também quanto isso pressiona o preço dos seus produtos.
 
-> Simulação de planejamento, não é consultoria tributária. Valide com o contador.
-
-**Pergunta-exemplo:** "Quanto meus gastos fixos sobem com o reajuste e a reforma tributária?"
+Ela só lê dados. Não grava nada no seu ERP.
 
 ## O que acontece quando você carrega a skill
 
-1. Ela procura as ferramentas do Yzidro MCP na sessão. Se não achar, diz isso e mostra como conectar.
-2. Lê as empresas autorizadas e o financeiro dos últimos 12 meses fechados, comparado com os 12 anteriores, só em modo leitura.
-3. Mostra o resultado: "no último ano você teve tantas despesas, tanto em tal plano de contas, tanto em outro".
-4. Pergunta: "com base nisso, quer que eu siga para uma estimativa de 2027?"
-5. Se sim, pergunta o percentual do reajuste, a vigência e a mudança tributária (nunca assume número), calcula com a conta aberta e fecha com 3 leituras práticas.
+1. A IA confere se o Yzidro MCP está conectado. Se não estiver, ela mostra os passos de conexão (os mesmos deste arquivo) e para. Sem ERP, ela não inventa número.
+2. Estando conectado, ela já responde, sem você pedir nada, com o relatório de despesas por plano de contas: 2025, 2026 e a variação percentual de cada grupo, com as empresas lidas e a data de atualização da base.
+3. O relatório termina com a pergunta: "Quer que eu faça a projeção para 2027?"
+4. Se você aceitar, ela pergunta o reajuste salarial e as premissas, busca as alíquotas oficiais da CBS e do IBS (citando fonte e ano), projeta os gastos fixos e estima a pressão sobre o preço.
 
-Veja o formato em `exemplo/abertura_ficticia.md` (dados fictícios rotulados).
+Todo número vem com uma etiqueta: ERP (veio do Yzidro), PREMISSA (você informou), ESTIMATIVA (calculado pela skill) ou OFICIAL (alíquota de fonte oficial).
 
-## O que tem na pasta
+Pergunta de exemplo, se você quiser começar por ela: **"Quanto meus gastos fixos sobem com o reajuste e a reforma tributária?"**
 
-| Arquivo | Para quê |
+## Antes de começar: o que você precisa
+
+- Uma conta no Claude ou no ChatGPT, em um plano que aceite skills e conectores personalizados (veja as condições em cada passo a passo).
+- O endereço do servidor do Yzidro MCP e a forma de autenticação. **Esses dados são fornecidos pela Domtec ao cliente.** Peça ao seu contato na Domtec. Este repositório não traz o endereço nem senha de ninguém.
+
+## Instalar no Claude
+
+### 1. Instalar a skill
+
+1. No Claude, abra **Customize** e entre em **Skills**.
+2. Clique em **+** e depois em **+ Create skill**.
+3. Escolha **Upload a skill** e envie o arquivo `gastos-fixos-2027.skill` ou um ZIP da pasta `gastos-fixos-2027` (o SKILL.md precisa estar dentro dela).
+4. Ative a skill na lista.
+
+Se a opção não aparecer: em **Settings**, **Capabilities**, ligue **Code execution and file creation** (em versões mais novas o nome é **Create and edit files**). Em planos Team e Enterprise, quem é Owner da organização precisa habilitar Skills em **Organization settings**, **Skills**.
+
+### 2. Conectar o Yzidro MCP
+
+**Planos Free, Pro e Max:**
+1. Abra **Customize** e entre em **Connectors**.
+2. Clique em **Add custom connector**.
+3. Informe um nome (por exemplo, Yzidro) e o endereço do servidor que a Domtec forneceu.
+4. Se a Domtec forneceu credenciais OAuth, preencha-as nas opções avançadas.
+5. Clique em **Add** e depois em **Connect**, e faça o login do Yzidro na janela que abrir.
+
+**Planos Team e Enterprise:**
+1. Um Owner abre **Organization settings**, **Connectors**, clica em **Add**, escolhe **Custom** e **Web**, informa o endereço da Domtec e clica em **Add**.
+2. Cada pessoa abre **Customize**, **Connectors**, localiza o conector marcado como **Custom** e clica em **Connect**.
+
+### 3. Usar
+
+Abra uma conversa nova, certifique-se de que o conector do Yzidro está ligado e escreva: **"Quanto meus gastos fixos sobem com o reajuste e a reforma tributária?"**. A skill começa sozinha.
+
+## Instalar no ChatGPT
+
+O ChatGPT só aceita skills e conectores personalizados em alguns planos, e depende da configuração do workspace. Se algo abaixo não aparecer para você, quem administra o workspace precisa liberar.
+
+### 1. Instalar a skill
+
+1. Na barra lateral, escolha **Plugins**.
+2. Entre no **Plugin Directory** e abra a aba **Skills**.
+3. Clique em **Add** ou **Create** e escolha **Upload from your computer**.
+4. Envie o ZIP da pasta `gastos-fixos-2027`.
+
+A OpenAI informa essa função para os planos Business, Enterprise, Healthcare e Edu. Uma skill enviada pelo navegador ou pelo celular precisa ser adicionada separadamente no app de computador. O ChatGPT faz uma verificação de segurança no arquivo enviado.
+
+### 2. Conectar o Yzidro MCP
+
+1. Um administrador do workspace habilita o modo desenvolvedor: em **Workspace Settings**, **Permissions & Roles**, **Connected Data** (plano Business), ou em **Settings**, **Apps**, **Advanced settings**, **Developer mode** (planos Enterprise e Edu).
+2. Em **Settings**, **Apps** (ou **Workspace settings**, **Apps**), clique em **Create**.
+3. Informe o nome, o endereço do servidor e a autenticação que a Domtec forneceu.
+4. O aplicativo aparece como rascunho e depois em **Enabled Apps**, com o rótulo **Dev**. Ative-o na conversa.
+
+### 3. Usar
+
+Em uma conversa nova, ative a skill e o aplicativo do Yzidro e escreva: **"Quanto meus gastos fixos sobem com o reajuste e a reforma tributária?"**. Se a skill não começar sozinha, cole: "Use a skill gastos-fixos-2027. Confira o Yzidro MCP e comece pelo relatório 2025 x 2026."
+
+## O que está nesta pasta
+
+| Arquivo | Para que serve |
 |---|---|
-| `SKILL.md` | As instruções que o Claude segue (Passo 0 automático e mais 5 passos) |
-| `scripts/calcular_impacto.py` | Faz as contas; recusa premissa sem percentual |
-| `references/mcp-verificado.md` | O que foi testado no Yzidro MCP e o que ainda está `[VERIFICAR NO MCP]` |
-| `exemplo/abertura_ficticia.md` | Como é a primeira resposta da skill (fictício) |
-| `exemplo/entrada_ficticia.json` e `exemplo/saida_ficticia.md` | Exemplo de cálculo com **dados fictícios rotulados** |
+| `SKILL.md` | As instruções da skill, passo a passo |
+| `scripts/relatorio_comparativo.py` | Monta a tabela 2025 x 2026 com a variação de cada grupo |
+| `scripts/calcular_impacto.py` | Projeta os gastos fixos de 2027 com a conta aberta |
+| `scripts/impacto_preco.py` | Estima a pressão sobre o custo e o preço |
+| `scripts/autoteste.py` | Roda o exemplo fictício de ponta a ponta e confere se os números fecham |
+| `references/mcp-verificado.md` | O que já foi testado no Yzidro MCP e o que não existe nele |
+| `references/aliquotas-oficiais.md` | Alíquotas oficiais conferidas em 15/12/2026, com a fonte |
+| `exemplo/` | Exemplo com dados fictícios do fluxo completo |
 
-## Instalação no Claude
+## Avisos
 
-1. **Conectar o Yzidro MCP primeiro.** Nas configurações do Claude, na parte de conectores, adicione o servidor MCP do Yzidro e autorize o acesso quando pedir. [CONFERIR TELA: nome e posição do menu] [VERIFICAR NO MCP: endereço do servidor e forma de autenticação; peça à Domtec]. A skill só lê dados.
-2. **Instalar a skill.**
-   - No app do Claude (web ou desktop): compacte a pasta `gastos-fixos-2027` em um `.zip` (ou use o `.skill`) e envie na área de Skills das configurações. [CONFERIR TELA: nome e posição do menu]. Se a opção não aparecer, a sua organização pode ter bloqueado o envio de skills.
-   - No Claude Code: copie a pasta para `~/.claude/skills/gastos-fixos-2027/`.
-3. **Usar.** Abra uma conversa nova e escreva qualquer coisa, por exemplo "oi" ou a pergunta-exemplo. A skill já responde com os números do seu Yzidro.
-
-## Instalação no ChatGPT
-
-Não tenho certeza de que o ChatGPT instala skills nesse formato, então o caminho abaixo precisa ser conferido na sua conta.
-
-1. **Instruções.** Crie um GPT personalizado ou um Projeto e cole o conteúdo de `SKILL.md` (sem o bloco do topo entre `---`) nas instruções. [CONFERIR TELA: onde fica o campo de instruções no seu plano].
-2. **Prompt de partida.** Para ele começar sozinho, cole também isto no fim das instruções:
-
-   > Em toda primeira mensagem, mesmo que seja só "oi", execute o Passo 0 sem perguntar nada antes: confira se o Yzidro MCP está conectado, leia o financeiro (somente leitura) e responda com o resumo do último ano por plano de contas. Depois pergunte se devo seguir para a estimativa de 2027.
-
-3. **Script.** Envie `scripts/calcular_impacto.py` como arquivo de conhecimento e deixe a execução de código ligada, para ele rodar o cálculo. [CONFERIR TELA].
-4. **Yzidro MCP.** O ChatGPT só conecta servidores MCP em alguns planos e modos. Veja em Configurações, na parte de conectores ou aplicativos, se há a opção de adicionar um servidor próprio. [CONFERIR TELA: disponibilidade e nome do menu]. Se não houver, o Passo 0 avisa e a skill segue com valores digitados ou em planilha, marcados como "informado pelo usuário" em vez de "ERP".
-
-## Testar o cálculo sem o Yzidro
-
-```bash
-python3 scripts/calcular_impacto.py exemplo/entrada_ficticia.json
-```
-
-A saída deve ser igual a `exemplo/saida_ficticia.md`. Os percentuais do exemplo (reajuste de 5% a partir de maio, variação tributária de 3%) são **fictícios** e só mostram a conta.
-
-## Segurança e boas práticas
-
-- A leitura automática é **somente consulta**. A skill não grava nada no Yzidro e nunca pede senha, código ou token.
-- Ela sempre diz quais empresas foram lidas. Com várias empresas, mostra o consolidado e oferece filtrar por uma.
-- Confira a data da última atualização da base que o MCP devolve: se estiver defasada, os números do mês corrente não são finais.
-- Meses sem cobertura na fonte (por exemplo, folha de RH que termina antes do financeiro) aparecem como "sem dado", nunca como zero.
+- É uma simulação de planejamento. Não é consultoria tributária nem precificação fechada. Valide com o seu contador.
+- Os exemplos da pasta `exemplo/` são fictícios. Nenhum número deles é do Yzidro ou de algum cliente.
+- Se a base do Yzidro estiver defasada ou com meses sem dados, a skill avisa e mostra isso no relatório.
