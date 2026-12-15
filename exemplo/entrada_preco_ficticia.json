@@ -1,0 +1,19 @@
+{
+  "rotulo_dados": "FICTICIO",
+  "_aviso": "Receita, CMV e premissas são FICTÍCIOS. As alíquotas de CBS e IBS são as oficiais de 2027, com a fonte citada.",
+  "base": {
+    "receita_bruta": 31000000,
+    "cmv": 20900000,
+    "fonte": "FICTÍCIO (em um caso real: consultar_demonstrativo_financeiro, analise=dre, receita bruta e CMV dos 12 meses do período-base)"
+  },
+  "tributos": {
+    "cbs_aliquota_pct": 10.4,
+    "cbs_fonte": "Resolução do Senado Federal nº 61/2026 (DOU de 11/12/2026): alíquota de referência da CBS de 10,5% para 2027 (https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html). Em 2027 e 2028 a CBS é reduzida em 0,1 ponto percentual (Ministério da Fazenda, https://www2.camara.leg.br/atividade-legislativa/comissoes/grupos-de-trabalho/57a-legislatura/grupo-de-trabalho-sobre-a-regulamentacao-da-reforma-tributaria-plp-68-de-2024/apresentacoes-em-eventos/2024.06.19BernardAppyAliquotasdeReferencia.pdf), portanto 10,4%.",
+    "ibs_aliquota_pct": 0.1,
+    "ibs_fonte": "IBS de 0,1% em 2027 e 2028, sendo 0,05% estadual e 0,05% municipal (Ministério da Fazenda, mesma apresentação de junho de 2024 citada acima).",
+    "ano_aliquotas": 2027,
+    "pis_cofins_atual_pct_receita": 3.65,
+    "compras_com_credito_pct_cmv": 80
+  },
+  "custo_variavel_variacao_pct": null
+}
